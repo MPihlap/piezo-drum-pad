@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drum Pad Config</title>
+<style>
+:root {
+  --bg: #f4f5f7; --surface: #ffffff; --surface2: #eef0f3; --text: #1b1f24; --muted: #5f6873;
+  --border: #d9dde3; --accent: #2f6fdf; --accent-text: #ffffff;
+  --ok: #1f8a4c; --warn: #b26a00; --danger: #c2373a;
+  --z0: #2f6fdf; --z1: #d9731a; --z2: #1f9a6a; --zc: #8b4fd6;
+  --meter-bg: #e6e9ee;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121418; --surface: #1b1e24; --surface2: #23272f; --text: #e7e9ec; --muted: #9aa3ad;
+    --border: #2f343d; --accent: #5b8ff0; --accent-text: #0d1117;
+    --ok: #3fbf74; --warn: #e3a23b; --danger: #f06a6d;
+    --z0: #5b8ff0; --z1: #f0954a; --z2: #3fc596; --zc: #ae7cf0;
+    --meter-bg: #2a2f38;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: 72px;
+}
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+header h1 { font-size: 17px; margin: 0 8px 0 0; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  background: var(--surface2); font-size: 12.5px; color: var(--muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.pill.on .dot { background: var(--ok); } .pill.on { color: var(--text); }
+.pill.bad .dot { background: var(--danger); }
+.info { color: var(--muted); font-size: 12.5px; display: flex; gap: 14px; flex-wrap: wrap; }
+.info b { color: var(--text); font-weight: 600; }
+select, input[type=number], button {
+  font: inherit; color: var(--text); background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+button.danger { color: var(--danger); }
+.banners { padding: 0 16px; max-width: 1400px; margin: 0 auto; }
+.banner { margin-top: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 10%, var(--surface)); }
+.banner.err { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--surface)); }
+main {
+  display: grid; gap: 16px; padding: 16px; max-width: 1400px; margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+@media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 14px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.card h3 { font-size: 13.5px; margin: 16px 0 6px; }
+.card h3:first-of-type { margin-top: 4px; }
+.live { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 16px; align-items: start; }
+@media (max-width: 560px) { .live { grid-template-columns: minmax(0, 1fr); } }
+#pad { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+.last { text-align: center; padding: 8px; border-radius: 8px; background: var(--surface2); }
+.last .note { font-size: 18px; font-weight: 650; }
+.last .vel { font-size: 40px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.last .sub { color: var(--muted); font-size: 12px; }
+.legend { display: grid; gap: 4px; margin-top: 10px; font-size: 12.5px; }
+.legend span { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.meters { margin-top: 14px; display: grid; gap: 8px; }
+.meter { display: grid; grid-template-columns: 62px minmax(0, 1fr) 46px; gap: 8px; align-items: center; font-size: 12.5px; }
+.bar { position: relative; height: 14px; background: var(--meter-bg); border-radius: 4px; overflow: hidden; }
+.bar .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 4px; }
+.bar .hold { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: .5; }
+.bar .thr { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--danger); }
+.bar .clip { position: absolute; top: 0; bottom: 0; right: 0; background: repeating-linear-gradient(45deg, transparent 0 3px, color-mix(in srgb, var(--danger) 35%, transparent) 3px 6px); }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+/* settings */
+.row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 92px; gap: 10px; align-items: center; padding: 5px 0; }
+.row label { font-weight: 500; }
+.row .help { grid-column: 1 / -1; color: var(--muted); font-size: 12px; margin-top: -3px; }
+.row input[type=range] { width: 100%; accent-color: var(--accent); }
+.row input[type=number] { width: 100%; text-align: right; }
+.row .val { display: flex; align-items: center; gap: 4px; }
+.row .unit { color: var(--muted); font-size: 12px; min-width: 14px; }
+.row select { width: 100%; }
+.row.wide { grid-template-columns: 150px minmax(0, 1fr); }
+@media (max-width: 560px) {
+  .row, .row.wide { grid-template-columns: minmax(0, 1fr) 92px; }
+  .row label { grid-column: 1 / -1; }
+  .row.wide > :last-child { grid-column: 1 / -1; }
+}
+.zchip { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+#curve { width: 100%; height: 120px; display: block; margin-top: 6px; }
+/* log */
+.logwrap { max-height: 360px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 4px 8px; text-align: right; white-space: nowrap; }
+th { position: sticky; top: 0; background: var(--surface2); font-weight: 600; color: var(--muted); }
+tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface2) 50%, transparent); }
+tr.dbl td { background: color-mix(in srgb, var(--warn) 18%, transparent); }
+td.l, th.l { text-align: left; }
+.toolbar { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; }
+/* wizards */
+.wiz { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.wiz h3 { margin: 0 0 4px !important; }
+.wiz p { margin: 0 0 8px; color: var(--muted); font-size: 12.5px; }
+.wiz .out { margin-top: 8px; font-size: 13px; }
+.wiz .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+/* footer */
+footer {
+  position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: flex-end;
+  gap: 10px; padding: 10px 16px; background: var(--surface); border-top: 1px solid var(--border); flex-wrap: wrap;
+}
+footer .state { margin-right: auto; font-size: 13px; }
+footer .state.dirty { color: var(--warn); font-weight: 600; }
+.span2 { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Piezo Drum Pad</h1>
+  <span id="conn" class="pill"><span class="dot"></span><span id="connText">Not connected</span></span>
+  <select id="portSel" aria-label="MIDI device"></select>
+  <button id="connectBtn">Connect</button>
+  <div class="info" id="info"></div>
+</header>
+<div class="banners" id="banners"></div>
+
+<main>
+  <section class="card">
+    <h2>Live</h2>
+    <div class="live">
+      <svg id="pad" viewBox="-112 -112 224 224" role="img" aria-label="Pad with zones and recent hits"></svg>
+      <div>
+        <div class="last">
+          <div class="sub">Last hit</div>
+          <div class="vel" id="lastVel">–</div>
+          <div class="note" id="lastNote">&nbsp;</div>
+          <div class="sub" id="lastSub">&nbsp;</div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+    <div class="meters" id="meters"></div>
+    <div class="small muted" style="margin-top:6px">Bars show each piezo's live level above its resting level. Red line = threshold, hatched area = beyond the ADC's maximum (clipping).</div>
+  </section>
+
+  <section class="card">
+    <h2>Settings</h2>
+    <div id="settings"></div>
+  </section>
+
+  <section class="card">
+    <h2>Hit log</h2>
+    <div class="toolbar">
+      <span class="small muted">Newest first. Rows less than <b id="dblMs">35</b> ms after the previous hit are highlighted as possible double triggers.</span>
+      <button id="clearLog">Clear</button>
+    </div>
+    <div class="logwrap">
+      <table>
+        <thead><tr><th>#</th><th>Δt ms</th><th>P0</th><th>P1</th><th>P2</th><th>r</th><th>angle</th><th class="l">zone</th><th class="l">note</th><th>vel</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Calibration</h2>
+    <div class="wiz" id="wizNoise">
+      <h3>1. Threshold from noise</h3>
+      <p>Measures the idle noise for 3 seconds and sets the threshold safely above it. Don't touch the pad.</p>
+      <div class="btns"><button data-start>Start</button><button data-apply disabled>Apply</button></div>
+      <div class="out"></div>
+    </div>
+    <div class="wiz" id="wizCenter">
+      <h3>2. Balance the piezos</h3>
+      <p>Hit the exact center of the pad 8 times at medium strength. Sets the three gains so the piezos read equally.</p>
+      <div class="btns"><button data-start>Start</button><button data-apply disabled>Apply</button></div>
+      <div class="out"></div>
+    </div>
+    <div class="wiz" id="wizVel">
+      <h3>3. Velocity range</h3>
+      <p>Hit the pad 6 times as hard as you normally play. Sets the peak that gives velocity 127.</p>
+      <div class="btns"><button data-start>Start</button><button data-apply disabled>Apply</button></div>
+      <div class="out"></div>
+    </div>
+    <p class="small muted">Apply changes the live settings only. Use <b>Save to pad</b> to keep them.</p>
+  </section>
+</main>
+
+<footer>
+  <span class="state" id="saveState">Not connected</span>
+  <button id="revertBtn" disabled>Revert</button>
+  <button id="defaultsBtn" class="danger" disabled>Factory defaults</button>
+  <button id="saveBtn" class="primary" disabled>Save to pad</button>
+</footer>
+
+<script>
+"use strict";
+// ------------------------------------------------------------ protocol
+const SX_MFR = 0x7D, SX_DEV = 0x50;
+const CMD = { HELLO: 1, SET: 2, SAVE: 3, DEFAULTS: 4, MONITOR: 5, REVERT: 6 };
+const RSP = { INFO: 0x10, CONFIG: 0x11, HIT: 0x12, SAVED: 0x13, LEVELS: 0x14 };
+const ADC_MAX = 4095;
+const DOUBLE_MS = 35;
+
+// Order must match the firmware's enum.
+const PARAMS = [
+  { key: "threshold", label: "Threshold", min: 10, max: 4000, step: 1, group: "trigger",
+    help: "How far above its resting level a piezo must go to count as a hit. Raise if you get ghost notes." },
+  { key: "velMax", label: "Max peak", min: 100, max: 4095, step: 10, group: "velocity",
+    help: "Peak that gives velocity 127." },
+  { key: "velCurve", label: "Curve", min: 20, max: 300, step: 1, scale: 100, digits: 2, group: "velocity",
+    help: "Below 1 makes soft hits louder, above 1 quieter." },
+  { key: "scanUs", label: "Peak window", min: 200, max: 10000, step: 100, scale: 1000, digits: 1, unit: "ms", group: "trigger",
+    help: "How long to wait for the peak after the threshold is crossed. Adds directly to latency." },
+  { key: "maskUs", label: "Lockout", min: 1000, max: 100000, step: 500, scale: 1000, digits: 1, unit: "ms", group: "trigger",
+    help: "No new hit is accepted for this long after a hit." },
+  { key: "retrigPct", label: "Retrigger level", min: 0, max: 100, step: 1, unit: "%", group: "trigger",
+    help: "After the lockout, a new hit must exceed this % of the previous peak..." },
+  { key: "decayShift", label: "Retrigger decay", min: 6, max: 14, step: 1, group: "trigger",
+    fmt: v => Math.round(2 ** v / 50) + " ms",
+    help: "...and that level fades away over roughly this time. Longer rejects more ringing but can drop fast rolls." },
+  { key: "noteLen", label: "Note length", min: 10, max: 2000, step: 10, unit: "ms", group: "midi",
+    help: "Time between Note On and Note Off." },
+  { key: "midiCh", label: "MIDI channel", min: 1, max: 16, step: 1, group: "midi",
+    help: "10 is the General MIDI drum channel." },
+  { key: "useZones", label: "Use zones", type: "toggle", group: "zones",
+    help: "Off: every hit plays the center note." },
+  { key: "centerRadius", label: "Center radius", min: 0, max: 1000, step: 5, scale: 1000, digits: 2, group: "zones",
+    help: "Hits with a computed radius below this play the center note. Shown as the inner circle on the pad." },
+  { key: "centerNote", label: "Center note", type: "note", group: "zones", zone: 3 },
+  { key: "zoneNote0", label: "Edge 0 note", type: "note", group: "zones", zone: 0 },
+  { key: "zoneNote1", label: "Edge 1 note", type: "note", group: "zones", zone: 1 },
+  { key: "zoneNote2", label: "Edge 2 note", type: "note", group: "zones", zone: 2 },
+  { key: "gain0", label: "Piezo 0 gain", min: 100, max: 5000, step: 10, scale: 1000, digits: 2, group: "sensors" },
+  { key: "gain1", label: "Piezo 1 gain", min: 100, max: 5000, step: 10, scale: 1000, digits: 2, group: "sensors" },
+  { key: "gain2", label: "Piezo 2 gain", min: 100, max: 5000, step: 10, scale: 1000, digits: 2, group: "sensors" },
+  { key: "angle0", label: "Piezo 0 angle", min: 0, max: 359, step: 1, unit: "°", group: "sensors" },
+  { key: "angle1", label: "Piezo 1 angle", min: 0, max: 359, step: 1, unit: "°", group: "sensors" },
+  { key: "angle2", label: "Piezo 2 angle", min: 0, max: 359, step: 1, unit: "°", group: "sensors",
+    help: "Where each piezo is mounted, seen from above (90° = top)." },
+  { key: "debug", label: "Serial debug", type: "toggle", group: "midi",
+    help: "Print every hit to the USB serial port (Arduino Serial Monitor)." },
+];
+const P = Object.fromEntries(PARAMS.map((p, i) => [p.key, i]));
+const GROUPS = [
+  ["trigger", "Trigger"], ["velocity", "Velocity"], ["zones", "Zones & notes"],
+  ["sensors", "Piezos"], ["midi", "MIDI & debug"],
+];
+
+const GM = {27:"High Q",28:"Slap",29:"Scratch Push",30:"Scratch Pull",31:"Sticks",32:"Square Click",33:"Metronome Click",34:"Metronome Bell",35:"Acoustic Bass Drum",36:"Bass Drum 1",37:"Side Stick",38:"Acoustic Snare",39:"Hand Clap",40:"Electric Snare",41:"Low Floor Tom",42:"Closed Hi-Hat",43:"High Floor Tom",44:"Pedal Hi-Hat",45:"Low Tom",46:"Open Hi-Hat",47:"Low-Mid Tom",48:"Hi-Mid Tom",49:"Crash Cymbal 1",50:"High Tom",51:"Ride Cymbal 1",52:"Chinese Cymbal",53:"Ride Bell",54:"Tambourine",55:"Splash Cymbal",56:"Cowbell",57:"Crash Cymbal 2",58:"Vibraslap",59:"Ride Cymbal 2",60:"Hi Bongo",61:"Low Bongo",62:"Mute Hi Conga",63:"Open Hi Conga",64:"Low Conga",65:"High Timbale",66:"Low Timbale",67:"High Agogo",68:"Low Agogo",69:"Cabasa",70:"Maracas",71:"Short Whistle",72:"Long Whistle",73:"Short Guiro",74:"Long Guiro",75:"Claves",76:"Hi Wood Block",77:"Low Wood Block",78:"Mute Cuica",79:"Open Cuica",80:"Mute Triangle",81:"Open Triangle",82:"Shaker",83:"Jingle Bell",84:"Belltree",85:"Castanets",86:"Mute Surdo",87:"Open Surdo"};
+const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const noteLabel = n => `${n} ${GM[n] || NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1)}`;
+const ZONE_NAMES = ["Edge 0", "Edge 1", "Edge 2", "Center"];
+
+// ---------------------------------------------------------------- state
+let access = null, inPort = null, outPort = null;
+let connected = false, gotReply = false;
+let cfg = null, dirty = false, info = null, overruns = 0;
+let heartbeat = null;
+const hits = [];        // recent hits for the pad view
+let hitCount = 0;
+const holds = [0, 0, 0];
+const lastEdit = {};
+
+const $ = s => document.querySelector(s);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const zoneColor = z => css(["--z0", "--z1", "--z2", "--zc"][z]);
+const svgNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// ----------------------------------------------------------------- MIDI
+const enc14 = v => [v & 0x7F, (v >> 7) & 0x7F];
+const enc21 = v => [v & 0x7F, (v >> 7) & 0x7F, (v >> 14) & 0x7F];
+const d14 = (a, i) => a[i] | (a[i + 1] << 7);
+const d21 = (a, i) => a[i] | (a[i + 1] << 7) | (a[i + 2] << 14);
+
+function send(cmd, ...payload) {
+  if (!outPort || !connected) return;
+  try { outPort.send([0xF0, SX_MFR, SX_DEV, cmd, ...payload, 0xF7]); }
+  catch (e) { banner("Sending to the pad failed: " + e.message, true); }
+}
+
+async function initMidi() {
+  if (!navigator.requestMIDIAccess) {
+    banner("This browser doesn't support Web MIDI. Open this page in Chrome or Edge.", true);
+    return;
+  }
+  try {
+    access = await navigator.requestMIDIAccess({ sysex: true });
+  } catch (e) {
+    banner("MIDI access was blocked. Allow MIDI (including SysEx) for this page in the browser's site settings, then reload.", true);
+    return;
+  }
+  access.onstatechange = onPortChange;
+  refreshPorts();
+  const auto = findPadInput();
+  if (auto) connect(auto.id);
+}
+
+function findPadInput() {
+  for (const i of access.inputs.values()) if (/piezo/i.test(i.name)) return i;
+  return null;
+}
+
+function refreshPorts() {
+  const sel = $("#portSel"), cur = sel.value;
+  sel.innerHTML = "";
+  const ins = [...access.inputs.values()];
+  if (!ins.length) sel.append(new Option("No MIDI inputs found", ""));
+  for (const i of ins) sel.append(new Option(i.name, i.id));
+  if (inPort && ins.some(i => i.id === inPort.id)) sel.value = inPort.id;
+  else if (ins.some(i => i.id === cur)) sel.value = cur;
+  else { const p = findPadInput(); if (p) sel.value = p.id; }
+}
+
+function onPortChange(e) {
+  refreshPorts();
+  const p = e.port;
+  if (connected && inPort && p.id === inPort.id && p.state === "disconnected") {
+    setConnected(false, "Pad unplugged");
+  } else if (!connected && p.type === "input" && p.state === "connected" && /piezo/i.test(p.name)) {
+    setTimeout(() => { if (!connected) connect(p.id); }, 500);
+  }
+}
+
+async function connect(inputId) {
+  disconnect();
+  clearBanners();
+  const inp = access.inputs.get(inputId);
+  if (!inp) return;
+  let out = [...access.outputs.values()].find(o => o.name === inp.name)
+         || [...access.outputs.values()].find(o => /piezo/i.test(o.name));
+  if (!out) { banner(`No MIDI output matching "${inp.name}".`, true); return; }
+  try {
+    await inp.open();
+    await out.open();
+  } catch (e) {
+    banner(`Couldn't open "${inp.name}". On Windows only one program can use a MIDI port at a time: close your DAW, MIDI-OX or other MIDI apps, then click Connect.`, true);
+    setConnected(false, "Port busy");
+    return;
+  }
+  inPort = inp; outPort = out;
+  inPort.onmidimessage = onMidi;
+  connected = true; gotReply = false;
+  setConnected(true, "Connecting…");
+  send(CMD.HELLO);
+  send(CMD.MONITOR, 1);
+  heartbeat = setInterval(() => send(CMD.MONITOR, 1), 2000);
+  setTimeout(() => {
+    if (connected && !gotReply) {
+      banner("The pad didn't answer. Make sure the latest firmware (with web config support) is uploaded, and that no other program is using the MIDI port.", true);
+      setConnected(true, "No reply");
+    }
+  }, 1500);
+}
+
+function disconnect() {
+  if (connected) send(CMD.MONITOR, 0);
+  clearInterval(heartbeat);
+  if (inPort) inPort.onmidimessage = null;
+  inPort = outPort = null;
+  connected = false;
+}
+
+function setConnected(on, text) {
+  const c = $("#conn");
+  c.classList.toggle("on", on && gotReply);
+  c.classList.toggle("bad", !on || text === "No reply");
+  $("#connText").textContent = text;
+  $("#connectBtn").textContent = on ? "Reconnect" : "Connect";
+  if (!on) { connected = false; clearInterval(heartbeat); cfg = null; renderInfo(); updateFooter(); }
+}
+
+function onMidi(e) {
+  const d = e.data;
+  if (d[0] !== 0xF0 || d[1] !== SX_MFR || d[2] !== SX_DEV) return;
+  const cmd = d[3], a = d.subarray(4, d.length - 1);
+  if (!gotReply) { gotReply = true; clearBanners(); setConnected(true, "Connected"); }
+  switch (cmd) {
+    case RSP.INFO:
+      info = { fw: a[0], base: [d14(a, 1), d14(a, 3), d14(a, 5)], srK: d14(a, 9), fromFlash: !!a[11] };
+      overruns = d14(a, 7);
+      renderInfo(); checkWarnings();
+      break;
+    case RSP.CONFIG: {
+      const n = a[0];
+      dirty = !!a[1];
+      const vals = [];
+      for (let i = 0; i < n; i++) vals.push(d21(a, 2 + i * 3));
+      if (n !== PARAMS.length) banner(`Firmware has ${n} settings, this page expects ${PARAMS.length}. Update the page or the firmware.`, true);
+      cfg = vals;
+      syncControls(); renderPad(); renderCurve(); updateFooter();
+      break;
+    }
+    case RSP.HIT: {
+      const h = { peaks: [d14(a, 0), d14(a, 2), d14(a, 4)], r: d14(a, 6) / 1000, ang: d14(a, 8),
+                  zone: a[10], note: a[11], vel: a[12], dt: d14(a, 13), t: performance.now() };
+      onHit(h);
+      break;
+    }
+    case RSP.SAVED:
+      if (!a[0]) banner("Saving to flash failed.", true);
+      else if (info) info.fromFlash = true;
+      break;
+    case RSP.LEVELS: {
+      const lv = [d14(a, 0), d14(a, 2), d14(a, 4)];
+      const ov = d14(a, 6);
+      if (ov !== overruns) { overruns = ov; renderInfo(); checkWarnings(); }
+      onLevels(lv);
+      break;
+    }
+  }
+}
+
+// ------------------------------------------------------------ settings
+function display(p, raw) { return p.scale ? (raw / p.scale).toFixed(p.digits) : String(raw); }
+
+function buildSettings() {
+  const root = $("#settings");
+  for (const [g, title] of GROUPS) {
+    const h = document.createElement("h3");
+    h.textContent = title;
+    root.appendChild(h);
+    for (const p of PARAMS.filter(p => p.group === g)) root.appendChild(buildRow(p));
+    if (g === "velocity") {
+      const svg = el("svg", { id: "curve", viewBox: "0 0 300 120" });
+      root.appendChild(svg);
+    }
+  }
+}
+
+function buildRow(p) {
+  const id = P[p.key];
+  const row = document.createElement("div");
+  row.className = "row" + (p.type ? " wide" : "");
+  const lab = document.createElement("label");
+  lab.htmlFor = "ctl" + id;
+  if (p.zone !== undefined) {
+    const chip = document.createElement("span");
+    chip.className = "zchip"; chip.dataset.zone = p.zone;
+    lab.appendChild(chip);
+  }
+  lab.append(p.label);
+  row.appendChild(lab);
+
+  if (p.type === "toggle") {
+    const sel = document.createElement("select");
+    sel.id = "ctl" + id;
+    sel.append(new Option("Off", "0"), new Option("On", "1"));
+    sel.onchange = () => setParam(id, +sel.value);
+    row.appendChild(sel);
+  } else if (p.type === "note") {
+    const sel = document.createElement("select");
+    sel.id = "ctl" + id;
+    for (let n = 0; n < 128; n++) sel.append(new Option(noteLabel(n), String(n)));
+    sel.onchange = () => setParam(id, +sel.value);
+    row.appendChild(sel);
+  } else {
+    const range = document.createElement("input");
+    range.type = "range"; range.min = p.min; range.max = p.max; range.step = p.step;
+    range.id = "ctl" + id;
+    const val = document.createElement("div"); val.className = "val";
+    let num;
+    if (p.fmt) {
+      num = document.createElement("span"); num.className = "num"; num.style.width = "100%";
+    } else {
+      num = document.createElement("input");
+      num.type = "number";
+      const s = p.scale || 1;
+      num.min = p.min / s; num.max = p.max / s; num.step = p.step / s;
+      num.onchange = () => {
+        const v = Math.round(parseFloat(num.value) * s);
+        if (!isNaN(v)) setParam(id, v);
+      };
+    }
+    num.id = "num" + id;
+    val.appendChild(num);
+    if (p.unit) { const u = document.createElement("span"); u.className = "unit"; u.textContent = p.unit; val.appendChild(u); }
+    range.oninput = () => setParam(id, +range.value, true);
+    row.append(range, val);
+  }
+  if (p.help) {
+    const h = document.createElement("div"); h.className = "help"; h.textContent = p.help;
+    row.appendChild(h);
+  }
+  return row;
+}
+
+function syncControls() {
+  if (!cfg) return;
+  const now = performance.now();
+  PARAMS.forEach((p, id) => {
+    if (lastEdit[id] && now - lastEdit[id] < 400) return;  // user is dragging it
+    setControl(id, cfg[id]);
+  });
+  document.querySelectorAll(".zchip").forEach(c => c.style.background = zoneColor(+c.dataset.zone));
+}
+
+function setControl(id, raw) {
+  const p = PARAMS[id];
+  const c = $("#ctl" + id), n = $("#num" + id);
+  if (c) c.value = String(raw);
+  if (n) { if (p.fmt) n.textContent = p.fmt(raw); else n.value = display(p, raw); }
+}
+
+const sendTimers = {};
+function setParam(id, raw, fromSlider) {
+  if (!cfg) return;
+  const p = PARAMS[id];
+  const lo = p.type ? 0 : p.min, hi = p.type === "note" ? 127 : p.type === "toggle" ? 1 : p.max;
+  raw = Math.max(lo, Math.min(hi, Math.round(raw)));
+  cfg[id] = raw;
+  lastEdit[id] = performance.now();
+  if (!fromSlider) lastEdit[id] = 0;
+  setControl(id, raw);
+  dirty = true; updateFooter();
+  renderPad(); renderCurve(); renderMeterMarks();
+  clearTimeout(sendTimers[id]);
+  sendTimers[id] = setTimeout(() => send(CMD.SET, id, ...enc21(raw)), 40);
+}
+
+function updateFooter() {
+  const s = $("#saveState");
+  const ok = connected && cfg;
+  $("#saveBtn").disabled = !ok || !dirty;
+  $("#revertBtn").disabled = !ok || !dirty;
+  $("#defaultsBtn").disabled = !ok;
+  if (!ok) { s.textContent = connected ? "Waiting for the pad…" : "Not connected"; s.className = "state"; }
+  else if (dirty) { s.textContent = "Unsaved changes: the pad uses them now but forgets them when unplugged"; s.className = "state dirty"; }
+  else { s.textContent = info && !info.fromFlash ? "Using factory defaults (nothing saved yet)" : "All changes saved on the pad"; s.className = "state"; }
+}
+
+// ------------------------------------------------------------- pad view
+const R = 100;
+function pt(r, a) { const t = a * Math.PI / 180; return [r * Math.cos(t), -r * Math.sin(t)]; }
+function wedge(r0, r1, a0, a1) {
+  const large = (a1 - a0) > 180 ? 1 : 0;
+  const [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0);
+  return `M${x0} ${y0} A${r1} ${r1} 0 ${large} 0 ${x1} ${y1} L${x2} ${y2} A${r0} ${r0} 0 ${large} 1 ${x3} ${y3} Z`;
+}
+
+function renderPad() {
+  const svg = $("#pad");
+  svg.innerHTML = "";
+  el("circle", { r: R, fill: css("--surface2"), stroke: css("--border"), "stroke-width": 1.5 }, svg);
+  if (!cfg) { drawHits(svg); return; }
+  const angles = [0, 1, 2].map(i => cfg[P["angle" + i]]);
+  const cr = cfg[P.centerRadius] / 1000 * R;
+  const zones = !!cfg[P.useZones];
+  if (zones) {
+    const order = [0, 1, 2].sort((a, b) => angles[a] - angles[b]);
+    order.forEach((s, k) => {
+      const prev = angles[order[(k + 2) % 3]], me = angles[s], next = angles[order[(k + 1) % 3]];
+      const a0 = prev + ((me - prev + 360) % 360) / 2;
+      let a1 = me + ((next - me + 360) % 360) / 2;
+      if (a1 <= a0) a1 += 360;
+      el("path", { d: wedge(Math.min(cr, R - 1), R, a0, a1), fill: zoneColor(s), "fill-opacity": 0.16,
+                   stroke: css("--surface"), "stroke-width": 1.5 }, svg);
+    });
+  }
+  el("circle", { r: zones ? cr : R, fill: zoneColor(3), "fill-opacity": 0.16,
+                 stroke: zoneColor(3), "stroke-opacity": 0.5, "stroke-dasharray": "3 3" }, svg);
+  angles.forEach((a, i) => {
+    const [x, y] = pt(R * 0.86, a);
+    el("circle", { cx: x, cy: y, r: 8, fill: css("--surface"), stroke: zoneColor(i), "stroke-width": 2.5 }, svg);
+    const t = el("text", { x, y: y + 3.5, "text-anchor": "middle", "font-size": 9, "font-weight": 700, fill: css("--text") }, svg);
+    t.textContent = i;
+  });
+  drawHits(svg);
+  renderLegend();
+}
+
+function drawHits(svg) {
+  const g = el("g", { id: "hits" }, svg);
+  const now = performance.now();
+  hits.forEach((h, i) => {
+    const age = (now - h.t) / 1000;
+    const op = Math.max(0.12, 1 - age / 20);
+    const [x, y] = pt(Math.min(h.r, 1.05) * R, h.ang);
+    const rad = 2 + h.vel / 127 * 5;
+    el("circle", { cx: x, cy: y, r: rad, fill: zoneColor(h.zone), "fill-opacity": op }, g);
+    if (i === hits.length - 1)
+      el("circle", { cx: x, cy: y, r: rad + 4, fill: "none", stroke: css("--text"), "stroke-width": 1.2 }, g);
+  });
+}
+
+function renderLegend() {
+  const lg = $("#legend");
+  lg.innerHTML = "";
+  if (!cfg) return;
+  const rows = cfg[P.useZones]
+    ? [[3, cfg[P.centerNote]], [0, cfg[P.zoneNote0]], [1, cfg[P.zoneNote1]], [2, cfg[P.zoneNote2]]]
+    : [[3, cfg[P.centerNote]]];
+  for (const [z, n] of rows) {
+    const d = document.createElement("div");
+    const s = document.createElement("span"); s.style.background = zoneColor(z);
+    d.append(s, `${ZONE_NAMES[z]}: ${noteLabel(n)}`);
+    lg.appendChild(d);
+  }
+}
+
+// --------------------------------------------------------------- meters
+function buildMeters() {
+  const m = $("#meters");
+  for (let i = 0; i < 3; i++) {
+    const row = document.createElement("div"); row.className = "meter";
+    row.innerHTML = `<span>Piezo ${i}</span><div class="bar"><div class="clip" id="clip${i}"></div><div class="fill" id="fill${i}"></div><div class="hold" id="hold${i}"></div><div class="thr" id="thr${i}"></div></div><span class="num" id="lv${i}">0</span>`;
+    m.appendChild(row);
+  }
+}
+function renderMeterMarks() {
+  for (let i = 0; i < 3; i++) {
+    $("#fill" + i).style.background = zoneColor(i);
+    const thr = cfg ? cfg[P.threshold] : 0;
+    $("#thr" + i).style.left = (thr / ADC_MAX * 100) + "%";
+    const ceil = info ? ADC_MAX - info.base[i] : ADC_MAX;
+    $("#clip" + i).style.width = ((ADC_MAX - ceil) / ADC_MAX * 100) + "%";
+  }
+}
+function onLevels(lv) {
+  for (let i = 0; i < 3; i++) {
+    holds[i] = Math.max(lv[i], holds[i] * 0.93);
+    $("#fill" + i).style.width = (lv[i] / ADC_MAX * 100) + "%";
+    $("#hold" + i).style.left = (holds[i] / ADC_MAX * 100) + "%";
+    $("#lv" + i).textContent = lv[i];
+  }
+  wizardLevels(lv);
+}
+
+// --------------------------------------------------------- velocity curve
+function velFrom(peak) {
+  const th = cfg[P.threshold], vm = cfg[P.velMax], c = cfg[P.velCurve] / 100;
+  const span = vm - th;
+  let x = span > 0 ? (peak - th) / span : 1;
+  x = Math.min(1, Math.max(0, x));
+  return Math.max(1, Math.min(127, 1 + Math.floor(126 * Math.pow(x, c))));
+}
+function weightedMax(peaks) {
+  return Math.max(...peaks.map((p, i) => p * cfg[P["gain" + i]] / 1000));
+}
+let lastPeakForCurve = null;
+function renderCurve() {
+  const svg = $("#curve");
+  if (!svg) return;
+  svg.innerHTML = "";
+  const W = 300, H = 120, pad = 4;
+  const X = v => pad + v / ADC_MAX * (W - 2 * pad), Y = v => H - pad - v / 127 * (H - 2 * pad);
+  el("rect", { x: 0, y: 0, width: W, height: H, fill: css("--surface2"), rx: 6 }, svg);
+  if (!cfg) return;
+  let pts = [];
+  for (let p = 0; p <= ADC_MAX; p += 32) pts.push(`${X(p)},${Y(p < cfg[P.threshold] ? 0 : velFrom(p))}`);
+  el("polyline", { points: pts.join(" "), fill: "none", stroke: css("--accent"), "stroke-width": 2, "vector-effect": "non-scaling-stroke" }, svg);
+  el("line", { x1: X(cfg[P.threshold]), x2: X(cfg[P.threshold]), y1: 0, y2: H, stroke: css("--danger"), "stroke-width": 1, "vector-effect": "non-scaling-stroke" }, svg);
+  if (lastPeakForCurve !== null) {
+    el("circle", { cx: X(lastPeakForCurve), cy: Y(velFrom(lastPeakForCurve)), r: 4, fill: css("--text") }, svg);
+  }
+  const t = el("text", { x: W - 8, y: 16, "text-anchor": "end", "font-size": 11, fill: css("--muted") }, svg);
+  t.textContent = "velocity vs. peak (dot = last hit)";
+}
+
+// ------------------------------------------------------------------ hits
+function onHit(h) {
+  hitCount++;
+  hits.push(h);
+  if (hits.length > 40) hits.shift();
+  renderPad();
+  if (cfg) { lastPeakForCurve = weightedMax(h.peaks); renderCurve(); }
+
+  $("#lastVel").textContent = h.vel;
+  $("#lastVel").style.color = zoneColor(h.zone);
+  $("#lastNote").textContent = noteLabel(h.note);
+  $("#lastSub").textContent = `${ZONE_NAMES[h.zone]} · r ${h.r.toFixed(2)} · ${h.ang}°`;
+
+  const tb = $("#log");
+  const tr = document.createElement("tr");
+  const dbl = h.dt < DOUBLE_MS;
+  if (dbl) tr.className = "dbl";
+  const dt = h.dt >= 16383 ? "–" : h.dt;
+  tr.innerHTML = `<td>${hitCount}</td><td>${dt}${dbl ? " ⚠" : ""}</td><td>${h.peaks[0]}</td><td>${h.peaks[1]}</td><td>${h.peaks[2]}</td><td>${h.r.toFixed(2)}</td><td>${h.ang}°</td><td class="l">${ZONE_NAMES[h.zone]}</td><td class="l">${noteLabel(h.note)}</td><td>${h.vel}</td>`;
+  tb.prepend(tr);
+  while (tb.children.length > 300) tb.lastChild.remove();
+
+  wizardHit(h);
+}
+setInterval(() => { if (hits.length) { const g = $("#hits"); if (g) { g.remove(); drawHits($("#pad")); } } }, 1000);
+
+// ---------------------------------------------------------------- wizards
+let wiz = null;
+const median = a => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+function wizEl(id) { const r = $("#" + id); return { root: r, out: r.querySelector(".out"), start: r.querySelector("[data-start]"), apply: r.querySelector("[data-apply]") }; }
+
+function startWizard(kind) {
+  if (!connected || !cfg) { banner("Connect to the pad first."); return; }
+  stopWizard();
+  const ids = { noise: "wizNoise", center: "wizCenter", vel: "wizVel" };
+  const w = wizEl(ids[kind]);
+  wiz = { kind, w, data: [], result: null };
+  w.apply.disabled = true;
+  w.start.textContent = "Cancel";
+  if (kind === "noise") {
+    w.out.textContent = "Measuring… don't touch the pad.";
+    wiz.timer = setTimeout(finishNoise, 3000);
+  } else if (kind === "center") {
+    w.out.textContent = "Hit the exact center: 0 / 8";
+  } else {
+    w.out.textContent = "Hit as hard as you play: 0 / 6";
+  }
+}
+function stopWizard(keepResult) {
+  if (!wiz) return;
+  clearTimeout(wiz.timer);
+  wiz.w.start.textContent = "Start";
+  if (!keepResult) { wiz.w.out.textContent = ""; wiz.w.apply.disabled = true; }
+  wiz = keepResult ? wiz : null;
+  if (wiz) wiz.done = true;
+}
+function wizardLevels(lv) {
+  if (wiz && !wiz.done && wiz.kind === "noise") wiz.data.push(Math.max(...lv));
+}
+function finishNoise() {
+  const noise = Math.max(0, ...wiz.data);
+  const thr = Math.max(30, Math.round(noise * 1.5 + 20));
+  wiz.result = [[P.threshold, thr]];
+  wiz.w.out.innerHTML = `Highest idle noise: <b>${noise}</b>. Suggested threshold: <b>${thr}</b> (now ${cfg[P.threshold]}).`;
+  wiz.w.apply.disabled = false;
+  stopWizard(true);
+}
+function wizardHit(h) {
+  if (!wiz || wiz.done) return;
+  if (wiz.kind === "noise") {
+    wiz.w.out.textContent = "A hit was detected. Start again without touching the pad.";
+    stopWizard(true); wiz = null; return;
+  }
+  wiz.data.push(h.peaks);
+  if (wiz.kind === "center") {
+    wiz.w.out.textContent = `Hit the exact center: ${wiz.data.length} / 8`;
+    if (wiz.data.length >= 8) {
+      const avg = [0, 1, 2].map(i => median(wiz.data.map(p => p[i])));
+      const mean = (avg[0] + avg[1] + avg[2]) / 3;
+      const gains = avg.map(a => Math.max(100, Math.min(5000, Math.round(mean / Math.max(a, 1) * 1000))));
+      wiz.result = gains.map((g, i) => [P["gain" + i], g]);
+      const spread = Math.max(...avg) / Math.max(1, Math.min(...avg));
+      wiz.w.out.innerHTML = `Median peaks: ${avg.map(Math.round).join(" / ")}. New gains: <b>${gains.map(g => (g / 1000).toFixed(2)).join(" / ")}</b>.` +
+        (spread > 2.5 ? `<br><span style="color:var(--warn)">The piezos differ by more than 2.5×. Check the weakest piezo is pressed firmly against the pad top.</span>` : "");
+      wiz.w.apply.disabled = false;
+      stopWizard(true);
+    }
+  } else if (wiz.kind === "vel") {
+    wiz.w.out.textContent = `Hit as hard as you play: ${wiz.data.length} / 6`;
+    if (wiz.data.length >= 6) {
+      const peaks = wiz.data.map(weightedMax);
+      const vm = Math.max(200, Math.min(4095, Math.round(median(peaks) * 0.95)));
+      wiz.result = [[P.velMax, vm]];
+      const clipLevel = info ? ADC_MAX - Math.max(...info.base) : ADC_MAX;
+      const clipped = wiz.data.some(p => Math.max(...p) >= clipLevel - 30);
+      wiz.w.out.innerHTML = `Median hard-hit peak: ${Math.round(median(peaks))}. Suggested max peak: <b>${vm}</b> (now ${cfg[P.velMax]}).` +
+        (clipped ? `<br><span style="color:var(--warn)">Some hits reached the ADC's maximum. For more range, use a lower load resistor (e.g. 470 kΩ).</span>` : "");
+      wiz.w.apply.disabled = false;
+      stopWizard(true);
+    }
+  }
+}
+function applyWizard(kind) {
+  if (!wiz || wiz.kind !== kind || !wiz.result) return;
+  for (const [id, v] of wiz.result) setParam(id, v);
+  wiz.w.out.innerHTML += "<br>Applied. Remember to save.";
+  wiz.w.apply.disabled = true;
+  wiz = null;
+}
+
+// --------------------------------------------------------- info / warnings
+function renderInfo() {
+  const box = $("#info");
+  if (!connected || !info) { box.innerHTML = ""; renderMeterMarks(); return; }
+  box.innerHTML = `<span>Firmware <b>v${info.fw}</b></span><span>Resting level <b>${info.base.join(" / ")}</b></span><span>Sampling <b>${info.srK} kHz</b>/piezo</span><span>Overruns <b>${overruns}</b></span>`;
+  renderMeterMarks();
+}
+let shownWarn = {};
+function checkWarnings() {
+  if (!info) return;
+  info.base.forEach((b, i) => {
+    if (b > 200 && !shownWarn["base" + i]) {
+      shownWarn["base" + i] = true;
+      banner(`Piezo ${i} rests at ${b} instead of near 0. Its 1 MΩ resistor to AGND is probably missing or not connected. This costs dynamic range and can cause false triggers.`);
+    }
+  });
+  if (overruns > 0 && !shownWarn.ov) {
+    shownWarn.ov = true;
+    banner(`The ADC missed samples (${overruns} overruns). Occasional overruns after saving are normal; if the count keeps rising, lower the sample rate in the firmware.`);
+  }
+}
+function banner(text, err) {
+  const d = document.createElement("div");
+  d.className = "banner" + (err ? " err" : "");
+  d.textContent = text;
+  $("#banners").appendChild(d);
+}
+function clearBanners() { $("#banners").innerHTML = ""; shownWarn = {}; }
+
+// ------------------------------------------------------------------ wiring
+$("#connectBtn").onclick = () => { if (access && $("#portSel").value) connect($("#portSel").value); else if (!access) initMidi(); };
+$("#saveBtn").onclick = () => send(CMD.SAVE);
+$("#revertBtn").onclick = () => send(CMD.REVERT);
+$("#defaultsBtn").onclick = () => { if (confirm("Reset all settings to factory defaults? (Not saved until you click Save to pad.)")) send(CMD.DEFAULTS); };
+$("#clearLog").onclick = () => { $("#log").innerHTML = ""; hitCount = 0; hits.length = 0; renderPad(); };
+$("#dblMs").textContent = DOUBLE_MS;
+for (const [kind, id] of [["noise", "wizNoise"], ["center", "wizCenter"], ["vel", "wizVel"]]) {
+  const w = wizEl(id);
+  w.start.onclick = () => { if (wiz && wiz.kind === kind && !wiz.done) stopWizard(); else startWizard(kind); };
+  w.apply.onclick = () => applyWizard(kind);
+}
+window.addEventListener("beforeunload", disconnect);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderPad(); renderCurve(); renderMeterMarks(); syncControls(); });
+
+buildSettings();
+buildMeters();
+renderPad();
+renderCurve();
+renderMeterMarks();
+updateFooter();
+initMidi();
+</script>
+</body>
+</html>
